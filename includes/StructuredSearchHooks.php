@@ -963,7 +963,7 @@ class Hooks {
 				
 				// Get thumbnail URL directly from the ForeignAPI repo
 				$thumbUrl = $repo->getThumbUrlFromCache(
-					$fileClass->getName(),
+					$fileClass,
 					$width,
 					$height,
 					''
