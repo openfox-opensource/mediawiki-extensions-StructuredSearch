@@ -58,7 +58,7 @@ class Utils {
 				$catTitle = \Title::newFromText( $cat );
 				if ( $catTitle ) {
 					$readableTitle = $catTitle->getText();
-					if ( !$term || 0 === strpos( $term, $readableTitle ) ) {
+					if ( !$term || 0 === strpos( $readableTitle, $term ) ) {
 						$newCats[$catTitle->getDbKey()] = $readableTitle;
 					}
 				}
@@ -88,7 +88,7 @@ class Utils {
 			[ 'category' ],
 			[ 'cat_title', 'cat_id' ],
 			[
-				"cat_title LIKE " . $dbr->addQuotes( $term . '%' ) ,
+				'cat_title' . $dbr->buildLike( strtr( $term, ' ', '_' ), $dbr->anyString() ),
 				'cat_pages > 0',
 			],
 			__METHOD__
@@ -141,7 +141,12 @@ class Utils {
 		return array_intersect( $tables, $tablesFromShow );
 // return $tables;
 	}
-	public static function getSearchParams() {
+	/**
+	 * @param bool $withCargoOptions Load every Cargo value as a dropdown option.
+	 *  Callers that only need the field definitions can skip that cost.
+	 * @return array
+	 */
+	public static function getSearchParams( bool $withCargoOptions = true ) {
 		$conf = \MediaWiki\MediaWikiServices::getInstance()->getMainConfig();
 		$params = $conf->get( 'StructuredSearchParams' );
 		$newKeyedArray = [];
@@ -163,7 +168,9 @@ class Utils {
 			}
 
 		}
-		Hooks::addOptionsToCargoTable( $newKeyedArray );
+		if ( $withCargoOptions ) {
+			Hooks::addOptionsToCargoTable( $newKeyedArray );
+		}
 		// die(print_r($params,1));
 		return self::fixSearchParams( $newKeyedArray );
 	}

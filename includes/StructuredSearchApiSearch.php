@@ -102,10 +102,6 @@ class ApiSearch extends \ApiBase {
 		} );
 		$params['action'] = 'query';
 		$params['list'] = 'search';
-		if( $_GET['intitle'] ){
-			$queryString = http_build_query( $params );
-			die( $queryString );
-		}
 		$callApiParams = new \DerivativeRequest(
 			$this->getRequest(),
 				$params
